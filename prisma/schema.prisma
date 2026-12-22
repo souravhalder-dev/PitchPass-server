@@ -1,0 +1,131 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  PLAYER
+  OWNER
+  ADMIN
+}
+
+enum SportType {
+  FOOTBALL
+  CRICKET
+  BADMINTON
+  TENNIS
+  BASKETBALL
+  PADEL
+}
+
+enum BookingStatus {
+  PENDING
+  PAID
+  APPROVED
+  COMPLETED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  REFUNDED
+}
+
+model User {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  passwordHash String?
+  googleId     String?   @unique
+  avatarUrl    String?
+  phone        String?
+  role         Role      @default(PLAYER)
+  isBlocked    Boolean   @default(false)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  turfs    Turf[]    @relation("OwnerTurfs")
+  bookings Booking[] @relation("PlayerBookings")
+  payments Payment[] @relation("PlayerPayments")
+
+  @@index([role])
+  @@index([email])
+}
+
+model Turf {
+  id           String    @id @default(cuid())
+  ownerId      String
+  owner        User      @relation("OwnerTurfs", fields: [ownerId], references: [id], onDelete: Cascade)
+  name         String
+  description  String
+  sportType    SportType
+  address      String
+  city         String
+  pricePerHour Int       // Stored in cents (e.g., 4500 = $45.00/hr) to avoid floating-point errors
+  openTime     String    @default("06:00") // 24-hour HH:mm
+  closeTime    String    @default("23:00") // 24-hour HH:mm
+  amenities    String[]  @default([])
+  images       String[]  @default([])
+  surfaceType  String    @default("Artificial Grass")
+  capacity     Int       @default(14)
+  rating       Float     @default(4.8)
+  isActive     Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  bookings Booking[]
+
+  @@index([ownerId])
+  @@index([sportType])
+  @@index([city])
+  @@index([pricePerHour])
+  @@index([isActive])
+}
+
+model Booking {
+  id          String        @id @default(cuid())
+  turfId      String
+  turf        Turf          @relation(fields: [turfId], references: [id], onDelete: Cascade)
+  playerId    String
+  player      User          @relation("PlayerBookings", fields: [playerId], references: [id], onDelete: Cascade)
+  bookingDate String        // Format: YYYY-MM-DD
+  startTime   String        // Format: HH:mm (e.g., "18:00")
+  endTime     String        // Format: HH:mm (e.g., "19:00")
+  durationHrs Int
+  totalAmount Int           // Calculated strictly on server in cents
+  status      BookingStatus @default(PENDING)
+  notes       String?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  payment Payment?
+
+  @@index([turfId, bookingDate])
+  @@index([playerId])
+  @@index([status])
+}
+
+model Payment {
+  id              String        @id @default(cuid())
+  bookingId       String        @unique
+  booking         Booking       @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  playerId        String
+  player          User          @relation("PlayerPayments", fields: [playerId], references: [id], onDelete: Cascade)
+  stripeSessionId String?       @unique
+  stripePaymentId String?       @unique
+  amount          Int           // In cents
+  currency        String        @default("usd")
+  status          PaymentStatus @default(PENDING)
+  paidAt          DateTime?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([playerId])
+  @@index([status])
+}
