@@ -128,7 +128,11 @@ export async function createBooking(playerId: string, input: CreateBookingInput)
         include: bookingInclude,
       });
     },
-    { isolationLevel: Prisma.TransactionIsolationLevel.Serializable }
+    {
+      isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
+      maxWait: 10000,
+      timeout: 20000,
+    }
   );
 }
 
@@ -275,7 +279,7 @@ export async function updateBookingStatus(
     }
 
     return updated;
-  });
+  }, { maxWait: 10000, timeout: 20000 });
 }
 
 export async function deleteBooking(id: string, actor: AuthenticatedUser) {

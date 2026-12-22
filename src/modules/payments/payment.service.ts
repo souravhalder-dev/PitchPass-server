@@ -160,7 +160,7 @@ async function confirmPaidSession(session: Stripe.Checkout.Session) {
     });
 
     return { booking: updatedBooking, payment: updatedPayment };
-  });
+  }, { maxWait: 10000, timeout: 20000 });
 }
 
 export async function verifyCheckoutSession(sessionId: string, actor: AuthenticatedUser) {
