@@ -2,6 +2,16 @@
 
 Backend REST API for the PitchPass Turf & Court Booking platform.
 
+## Live Links
+- **Live Server API:** https://pitchpass-server.vercel.app *(health: https://pitchpass-server.vercel.app/api/health)*
+- **Live Client App:** https://pitchpass-client.vercel.app
+- **Client Repository:** https://github.com/souravhalder-dev/PitchPass-Client
+
+## Demo Accounts
+- **Admin:** `admin@pitchpass.com` / `Admin123!`
+- **Turf Owner:** `owner@pitchpass.com` / `Owner123!`
+- **Player:** `player@pitchpass.com` / `Player123!`
+
 ## Scripts
 - `npm run dev` — Start dev server with `tsx watch`
 - `npm run build` — Compile TypeScript to `dist/`
